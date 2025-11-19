@@ -151,8 +151,9 @@ tools = genai.protos.Tool(
 )
 
 # Create model with tools
+model_name = os.getenv("GEMINI_MODEL", "gemini-1.5-flash-latest")
 model = genai.GenerativeModel(
-    'gemini-2.0-flash-exp',
+    model_name,
     tools=[tools]
 )
 
@@ -184,8 +185,17 @@ Provide detailed analysis, suggestions for optimization, and specific code chang
 """
 
     # Send message and handle function calling loop
-    response = chat.send_message(prompt)
-    
+    try:
+        response = chat.send_message(prompt)
+    except Exception as e:
+        if "quota" in str(e).lower():
+            print("\n[Error] You have exceeded your API quota. Please check your plan and billing details.")
+            print("For more information, visit: https://ai.google.dev/gemini-api/docs/rate-limits")
+            continue
+        else:
+            print(f"\n[Error] An unexpected error occurred: {e}")
+            continue
+
     # Maximum iterations to prevent infinite loops
     max_iterations = 10
     iteration = 0
